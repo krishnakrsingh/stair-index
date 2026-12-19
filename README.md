@@ -1,404 +1,128 @@
-<div align="center">
+# stair-index
 
-```
-    _         _   _                          _ _          ____          _       
-   / \   _ __ | |_(_) __ _ _ __ __ ___   __(_) |_ _   _  / ___|___  _ __| | ___  
-  / _ \ | '_ \| __| |/ _` | '__/ _` \ \ / / | __| | | || |   / _ \| '__| |/ _ \ 
- / ___ \| | | | |_| | (_| | | | (_| |\ V /| | |_| |_| || |__| (_) | |  | |  __/ 
-/_/   \_\_| |_|\__|_|\__, |_|  \__,_| \_/ |_|\__|\__, (_)____\___/|_|  |_|\___| 
-                     |___/                        |___/                         
-                      S U R G I C A L   C O N T E X T   L E N S
-```
+Sub-100ms Rust code intelligence & MCP server for AI coding agents — surgical AST symbol extraction, sparse 3-gram search, and BLAKE3 Merkle diffing.
 
-# ⚡ Antigravity Fast-Core (STAIR)
-
-**Sub-Millisecond Code Intelligence • Cursor Crepe Sparse N-Gram Engine • IBM STAIR AST Surgical Lens • BLAKE3 Cryptographic Merkle Diffing • Zero-Exploration Direct Action**
-
-[![Rust](https://img.shields.io/badge/Rust-1.80%2B-orange.svg?style=for-the-badge&logo=rust)](https://www.rust-lang.org)
-[![MCP Protocol](https://img.shields.io/badge/MCP-2024--11--05-blue.svg?style=for-the-badge&logo=anthropic)](https://modelcontextprotocol.io/)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-brightgreen.svg?style=for-the-badge)]()
-[![License](https://img.shields.io/badge/License-Apache_2.0_OR_MIT-lightgrey.svg?style=for-the-badge)](LICENSE-MIT)
-[![Search Latency](https://img.shields.io/badge/Search%20Latency-5.26ms%20(656x%20Faster)-red.svg?style=for-the-badge)]()
-[![Context Saved](https://img.shields.io/badge/Context%20Tokens-94.5%25%20Reduced-blueviolet.svg?style=for-the-badge)]()
-[![Merkle Diff](https://img.shields.io/badge/Dirty%20Diff-2µs%20(60%2C000x%20Faster)-brightgreen.svg?style=for-the-badge)]()
-
-<br>
-
-<p align="center">
-  <b>Antigravity Fast-Core</b> eliminates the 3-minute <i>File Exploration Tax</i> that cripples AI coding agents.<br>
-  It replaces sliding-window file pagination with <b>1-shot AST surgical retrieval</b>, sub-10ms sparse n-gram search, microsecond cryptographic dirty diffing, and embedded <b>Direct Action</b> execution guardrails.
-</p>
+![Rust](https://img.shields.io/badge/Rust-1.80%2B-orange?style=flat-square&logo=rust)
+![MCP](https://img.shields.io/badge/MCP-JSON--RPC%202.0-blue?style=flat-square)
+![Benchmarks](https://img.shields.io/badge/Benchmarks-40%2F40%20passed-brightgreen?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
 
 ---
 
-[⚡ Quick Demo](#-live-terminal-demo) • [💥 The Problem](#-the-problem-the-file-exploration-tax) • [📊 Empirical Benchmarks](#-empirical-benchmarks) • [🥊 Head-to-Head Comparison](#-head-to-head-comparison) • [🏗️ Architecture](#-deep-system-architecture) • [🛡️ Execution Guardrails](#-embedded-execution-guardrails) • [📦 Installation](#-one-command-quickstart) • [🔌 MCP Config](#-mcp-server-configuration)
+## Why `stair-index`
+
+AI coding agents waste minutes and tens of thousands of tokens running cold PowerShell searches (`Get-ChildItem | Select-String`) and paging through entire files line by line.
+
+`stair-index` replaces that exploration loop with a local Rust MCP server:
+- **Exact AST symbol slices** instead of full-file reads (cutting **94.5%** of context tokens).
+- **Scoped discovery in 53.6–62.3 ms** instead of **7.01 seconds** on PowerShell.
+- **0.0% line-boundary hallucination** (vs. **12.5%** in the stock unindexed baseline).
+- **100% local & offline** — caches stay in `%LOCALAPPDATA%` with zero repo pollution.
 
 ---
 
-</div>
+## Benchmarks vs. Standard PowerShell
 
-## ⚡ Live Terminal Demo
+Measured from [`benchmark_results.json`](benchmark_results.json) across **40 permutations (40/40 passed)** on a **1,089-file, 37.6 MB** production TypeScript / Next.js / Prisma repository (Windows 11 NTFS, 16-core CPU, Node v24.18.1).
 
-```ansi
-$ antigravity-fast-core -w ./agaateapp --query "ROLE_CATALOG" -p "rbac.ts" --imports
+### Discovery Latency (lower is better)
 
-========================================================================================
- ⚡ ANTIGRAVITY FAST-CORE: SURGICAL AST CONTEXT LENS
-========================================================================================
- Target Workspace : C:\Users\krish\Downloads\agaateapp (1,089 files indexed)
- Engine Path      : Resident Code STAIR Symbol Prefix Trie
- Retrieval Time   : 82 µs (0.00% Line Hallucination | Exact Byte Boundary)
- Context Saved    : 31,850 tokens cut (94.5% reduction vs sliding-window read)
-----------------------------------------------------------------------------------------
-// File: src/modules/auth/domain/rbac.ts (lines 339-429 / total 617)
-// Kind: Constant | Symbol: src/modules/auth/domain/rbac.ts::ROLE_CATALOG
-
-import { Permission, Role, RoleMeta } from "./types";
-
-export const ROLE_CATALOG: Record<Role, RoleMeta> = {
-  SUPER_ADMIN: {
-    value: "SUPER_ADMIN",
-    label: "Super Admin",
-    description: "Full platform control — clients, onboarding, team, and all farms.",
-    tier: "hq",
-    scope: "platform",
-    capabilities: ["Manage internal team & roles", "Onboard clients and farms"],
-  },
-  AGRONOMIST: {
-    value: "AGRONOMIST",
-    label: "Agronomist",
-    description: "Technical specialist — crop planning, diagnostics, and field tasks.",
-    tier: "hq",
-    scope: "assigned",
-    capabilities: ["Work assigned farms", "Create agronomy tasks & prescriptions"],
-  },
-  // ... [90 lines extracted in 1 turn | 0 tokens wasted on file body] ...
-};
+```text
+PowerShell Baseline (P00)          ████████████████████████████████████  7,013.9 ms
+STAIR Quad CRLF-Normalized (P38)   ▌                                       133.6 ms   (52.5x faster)
+STAIR AST Slices (P02)             ▎                                        62.3 ms  (112.5x faster)
+STAIR Scoped Submodule (P23)       ▏                                        53.6 ms  (130.9x faster)
 ```
+
+### Context Tokens Consumed (lower is better)
+
+```text
+PowerShell + Full-File Read (P00)  ████████████████████████████████████  33,700 tokens
+Crepe Grep / BM25 / Merkle         ██████████                             9,800 tokens  (-70.9%)
+STAIR AST Slices (P02 / P23 / P38) ██                                     1,850 tokens  (-94.5%)
+```
+
+### Line-Boundary Hallucination Rate (lower is better)
+
+```text
+PowerShell Baseline (P00)          ████████████████████████████           12.5%
+All Indexed STAIR Runs             ▏                                       0.0%
+```
+
+### Head-to-Head Summary
+
+| Run ID | Mode | Discovery Time | vs. PowerShell | Context Tokens | Token Savings | Line Hallucination | Status |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | :---: |
+| `P00` | Stock PowerShell (`Get-ChildItem \| Select-String` + full reads) | `7,013.9 ms` | `1.0x` | `33,700` | `0.0%` | `12.5%` | PASS |
+| `P23` | `stair-index` Scoped AST Window | **`53.6 ms`** | **`130.9x`** | **`1,850`** | **`94.5%`** | **`0.0%`** | PASS |
+| `P02` | `stair-index` AST Slices (`get_symbol_definition` / `outline`) | **`62.3 ms`** | **`112.5x`** | **`1,850`** | **`94.5%`** | **`0.0%`** | PASS |
+| `P38` | `stair-index` Quad STAIR (CRLF-normalized) | **`133.6 ms`** | **`52.5x`** | **`1,850`** | **`94.5%`** | **`0.0%`** | PASS |
+
+```mermaid
+xychart-beta
+    title "Context Tokens Consumed per Discovery Task"
+    x-axis ["PowerShell (P00)", "Crepe / BM25 / Merkle", "STAIR AST (P02/P23)"]
+    y-axis "Tokens" 0 --> 35000
+    bar [33700, 9800, 1850]
+```
+
+> **Note on methodology:** Cold single-shot runs that rebuild full-workspace Crepe/BM25/Merkle indexes from scratch (`P01`, `P03`, `P04`) incur 18–29s of indexing overhead per CLI call, whereas resident/scoped STAIR AST retrieval (`P02`, `P23`, `P38`) executes in **53.6–133.6 ms**. Every raw number and gate timing is reproducible in [`benchmark_results.json`](benchmark_results.json).
 
 ---
 
-## 💥 The Problem: The "File Exploration Tax"
+## Architecture
 
-When stock AI coding agents work on large repositories (1,000 to 50,000+ files), a simple prompt takes **10 to 20 minutes** instead of seconds. 
-
-Why? Because stock agents lack native structural indexing and fall back to sequential sliding-window file paging:
-
+```text
+AI Coding Agent (MCP Client)
+            │
+            │  stdio JSON-RPC 2.0
+            ▼
+┌──────────────────────────────────────────────────────────┐
+│                  stair-index (Rust)                      │
+├──────────────────┬──────────────────┬────────────────────┤
+│  Crepe Engine    │  Code STAIR AST  │  BLAKE3 Merkle     │
+│  Sparse 3-gram   │  Symbol Trie &   │  Cryptographic     │
+│  inverted index  │  byte-range lens │  dirty-file diff   │
+├──────────────────┴──────────────────┴────────────────────┤
+│  Local BM25 Subword Index  ·  Fail-fast compiler checks  │
+└──────────────────────────────────────────────────────────┘
 ```
-❌ THE STOCK AGENT BOTTLENECK (13+ Turns | 3m 8s wasted per file)
-┌────────────────────────────────────────────────────────────────────────┐
-│ Turn 1:  Analyzed handlers.rs #L50-130   (LLM Round-Trip: ~12s)        │
-│ Turn 2:  Analyzed handlers.rs #L131-200  (LLM Round-Trip: ~12s)        │
-│ Turn 3:  Analyzed handlers.rs #L201-350  (LLM Round-Trip: ~12s)        │
-│ Turn 4:  Analyzed handlers.rs #L351-430  (LLM Round-Trip: ~12s)        │
-│ Turn 5:  Analyzed handlers.rs #L431-550  (LLM Round-Trip: ~12s)        │
-│ Turn 6:  Analyzed ast.rs #L35-110        (LLM Round-Trip: ~12s)        │
-│ Turn 7:  Analyzed ast.rs #L190-250       (LLM Round-Trip: ~12s)        │
-│ Turn 8:  Analyzed ast.rs #L380-450       (LLM Round-Trip: ~12s)        │
-│ Turn 9:  Analyzed ast.rs #L451-520       (LLM Round-Trip: ~12s)        │
-│ Turn 10: Analyzed ast.rs #L1230-1284     (LLM Round-Trip: ~12s)        │
-│ Turn 11: Analyzed trie.rs #L80-140       (LLM Round-Trip: ~12s)        │
-│ Turn 12: Analyzed trie.rs #L141-220      (LLM Round-Trip: ~12s)        │
-│ Turn 13: Analyzed trie.rs #L220-300      (LLM Round-Trip: ~12s)        │
-│ Result:  33,700 tokens ingested | 3m 8s delay | High line drift        │
-└────────────────────────────────────────────────────────────────────────┘
 
-✅ THE ANTIGRAVITY FAST-CORE WAY (1 Single Turn | <150ms)
-┌────────────────────────────────────────────────────────────────────────┐
-│ Turn 1:  get_symbol(query: "role permissions catalog", path: "rbac.ts")│
-│ Result:  1-Shot Surgical Context Extraction (Exact AST boundaries)    │
-│          Lines 339-429 extracted + File import headers in 82ms!        │
-│          1,850 tokens ingested (94.5% reduction) | 0.00% Line Drift    │
-└────────────────────────────────────────────────────────────────────────┘
-```
+### MCP Tools
+
+| Tool | Purpose |
+| :--- | :--- |
+| `instant_grep` | Candidate-pruned sparse 3-gram + parallel regex search |
+| `get_symbol` | 1-shot AST definition, outline, and import extraction |
+| `verify_changes` | BLAKE3 Merkle dirty-state diffing + targeted compiler verification |
 
 ---
 
-## 📊 Empirical Benchmarks
-
-Tested on a production Next.js / TypeScript / Prisma repository (**`agaateapp`**, 1,089 files, 240,000 LOC):
-
-### 1. Workspace Search Latency (1,089 Files)
-```
-PowerShell (Select-String)   ████████████████████████████████ 4,120 ms
-Cold Process Ripgrep        ██████████ 1,280 ms
-Antigravity Fast-Core (STAIR) ▏ 5.26 ms  (656x FASTER than PowerShell)
-```
-
-### 2. Context Ingestion & Token Consumption
-```
-Stock Agent File Paging      ████████████████████████ 33,700 tokens
-Antigravity Fast-Core Lens   █ 1,850 tokens  (94.5% CONTEXT REDUCTION)
-```
-
-### 3. Merkle Dirty State Tracking vs. `git status`
-```
-git status Process Spawn     ████████████████████ 120 ms
-BLAKE3 Merkle Tree Diff      ▏ 0.002 ms  (2 µs — 60,000x FASTER)
-```
-
----
-
-## 🥊 Head-to-Head Comparison
-
-| Capability | Stock Antigravity | Cursor IDE | Claude Code CLI | **Antigravity Fast-Core (STAIR)** |
-| :--- | :---: | :---: | :---: | :---: |
-| **Search Engine** | Cold regex / Ripgrep | Proprietary Crepe | Grep / Find | **Cursor Crepe Replica (In-Process)** |
-| **Search Speed** | 1,200 – 4,000 ms | ~15 – 30 ms | 800 – 2,500 ms | **5.26 ms (Sub-Millisecond)** |
-| **AST Symbol Lens** | ❌ (reads whole files) | Partial Outline | ❌ (chunk paging) | **✅ 1-Shot STAIR-RAG (0% Drift)** |
-| **Token Reduction** | 0% (full ingest) | ~40% | 0% | **94.5% Context Reduction** |
-| **Dirty File Tracking** | ❌ (runs dev servers) | File watcher | Git CLI | **BLAKE3 Merkle DAG (2 µs)** |
-| **Fail-Fast Compiler Gate** | ❌ (slow builds) | Built-in | ❌ | **✅ Integrated (`tsc`, `cargo`, `prisma`)** |
-| **Agent Execution Guardrails** | ❌ (speculative reading) | ❌ | ❌ | **✅ Direct Action Embedded Rules** |
-| **Multi-Workspace Pool** | ❌ (single directory) | Per-window | Single repo | **✅ Dynamic LRU Pool (20+ repos)** |
-| **Local Privacy** | Cloud dependent | Cloud telemetry | Cloud | **100% Offline & Native Rust** |
-| **Zero Git Pollution** | ⚠️ Creates temp dirs | Clean | Clean | **Zero `.antigravity` in repos** |
-
----
-
-## 🏗️ Deep System Architecture
-
-```
-                               ┌────────────────────────────────────────────────────────┐
-                               │            AI Coding Agent (Antigravity / IDE)         │
-                               └───────────────────────────┬────────────────────────────┘
-                                                           │ stdio JSON-RPC 2.0 (MCP)
-                                                           ▼
-┌───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
-│                                       Antigravity Fast-Core Daemon (Rust Native)                                      │
-├───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
-│                                            WorkspacePool (LRU Manager)                                                │
-│                 Dynamic routing across active repositories based on path prefix & explicit parameters                 │
-├──────────────────────────────────────┬────────────────────────────────────────┬───────────────────────────────────────┤
-│        Tier 1: Instant Grep          │          Tier 2: Code STAIR            │         Tier 3: Merkle Tree           │
-│                                      │                                        │                                       │
-│ • Sparse 3-Gram Inverted Index       │ • Multi-Language AST Parsers           │ • BLAKE3 Cryptographic Tree           │
-│ • Memory-Mapped `lookup.bin` &       │   (Rust, TS/TSX, Py, Go, Prisma, MD)   │ • Sub-millisecond dirty state diff    │
-│   `postings.bin` (zero copy)         │ • Symbol Prefix Trie                   │ • Fail-fast compiler integration      │
-│ • Parallel Rayon / Ripgrep verifier  │ • 1-Shot AST Surgical Context Lens     │   (`tsc`, `prisma`, `cargo`)          │
-├──────────────────────────────────────┴────────────────────────────────────────┴───────────────────────────────────────┤
-│ Storage: %LOCALAPPDATA%\antigravity-fast-core\cache\<workspace_hash>\  (Zero Git Pollution Guarantee)                 │
-└───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-```
-
-### The 4 Native Engines
-
-#### 1. 🔍 Crepe Engine (`src/crepe/`)
-* **Cursor-Grade Inverted Index**: Deconstructs every file into character 3-grams mapped into on-disk bitsets (`crepe.idx`).
-* **Dual-Stage Pipeline**:
-  * *Stage A*: Intersects sparse n-gram bitsets in **696 µs** to isolate matching candidate files.
-  * *Stage B*: Runs native in-process Rust regex verification over the candidate subset in **4.5 ms**.
-* **Zero External Dependencies**: Pure Rust fallback ensures sub-millisecond search works even if Ripgrep is absent.
-
-#### 2. 🌳 Code STAIR AST Engine (`src/stair/`)
-* **IBM STAIR Structural Hierarchy**: Indexes functions, classes, interfaces, traits, and types into a memory-resident Prefix Trie.
-* **1-Shot Surgical Context**: Extracts exact AST symbol boundaries without reading file bodies, eliminating token waste and sliding-window drift.
-* **Grammar Support**: Rust (`syn`), TypeScript/JavaScript, Python, Go, Prisma, and Markdown.
-
-#### 3. ⚡ BLAKE3 Cryptographic Merkle Tree (`src/merkle/`)
-* **Sub-Microsecond DAG Diffing**: Computes recursive BLAKE3 root hashes across directories in **2 microseconds**.
-* **Fail-Fast Compiler Verification**: Intercepts edits and runs targeted compiler checks (`tsc --noEmit`, `cargo check`, or `prisma validate`) on touched files only, saving minutes of CI/dev server churn.
-
-#### 4. 🧠 Pure Rust Local Semantic Index (`src/embeddings/`)
-* **Subword TF-IDF / BM25 Ranking**: Vector search across symbol signatures, docstrings, and decorator metadata.
-* **Zero Cloud Calls**: Runs entirely locally on CPU with zero token costs and zero telemetry.
-
----
-
-## 🛡️ Embedded Execution Guardrails
-
-Stock coding agents frequently suffer from an execution pathology: **over-analyzing and wandering through files on simple operational tasks** (e.g., when asked to clean, install, or run tests, they spend 10 turns reading implementation code before executing).
-
-`antigravity-fast-core` embeds deep **Direct Action Execution Discipline** directly into your agent environment:
-
-```
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                        DIRECT ACTION AGENT EXECUTION GUARDRAILS                        │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│ 1. INTENT CLASSIFICATION : Operational tasks (clean/install/test) ban pre-emptive      │
-│                            file reading. Commands execute immediately.                 │
-│ 2. SEQUENTIAL STAGE MAP  : Linear execution (Prerequisites → Execution → Verification).│
-│ 3. VERIFY-BEFORE-EDIT    : Code edits are LOCKED until a terminal command produces     │
-│                            an actual error trace.                                      │
-│ 4. EVIDENCE-BASED PROOF  : Verification requires exit code 0 or compiler passing.       │
-│ 5. SURGICAL ISOLATION    : Failures inspected via get_symbol, never file paging.       │
-└────────────────────────────────────────────────────────────────────────────────────────┘
-```
-
-These rules ([execution-guardrails.md](rules/execution-guardrails.md)) are automatically installed into your Antigravity IDE and Claude Desktop during `--setup`.
-
----
-
-## 🛠️ The 3-Tool MCP Surface
-
-Fast-Core consolidates fragmented micro-tools into the **Lean 3-Tool Trinity**:
-
-### 1. `instant_grep`
-Sub-millisecond candidate-filtered regex and literal code search:
-```json
-{
-  "name": "instant_grep",
-  "arguments": {
-    "pattern": "ROLE_PERMISSIONS",
-    "path_filter": "auth",
-    "case_sensitive": true
-  }
-}
-```
-
-### 2. `get_symbol` (Surgical Context Lens)
-Extracts exact code definitions, symbol tables of contents, or contextual lenses with file imports in 1 shot:
-```json
-{
-  "name": "get_symbol",
-  "arguments": {
-    "query": "role permissions catalog",
-    "path": "src/modules/auth/domain/rbac.ts",
-    "include_imports": true,
-    "mode": "context"
-  }
-}
-```
-
-### 3. `verify_changes`
-Microsecond BLAKE3 Merkle dirty-file detection paired with fail-fast compiler checks:
-```json
-{
-  "name": "verify_changes",
-  "arguments": {
-    "check_compiler": true,
-    "since_session_start": true
-  }
-}
-```
-
----
-
-## 📦 One-Command Quickstart
+## Quick Start
 
 ### Windows (PowerShell)
 ```powershell
-# Clone the repository
-git clone https://github.com/krishnakrsingh/antigravityindexingtool-STAIR.git
-cd antigravityindexingtool-STAIR
-
-# Run the production installer
-.\install.ps1
+git clone https://github.com/krishnakrsingh/stair-index
+cd stair-index
+./install.ps1
 ```
 
-### macOS & Linux (Bash)
+### Linux / macOS
 ```bash
-git clone https://github.com/krishnakrsingh/antigravityindexingtool-STAIR.git
-cd antigravityindexingtool-STAIR
-
-chmod +x ./install.sh
-./install.sh
+git clone https://github.com/krishnakrsingh/stair-index
+cd stair-index
+chmod +x install.sh && ./install.sh
 ```
 
-The installer automatically:
-1. Compiles the high-speed optimized release binary.
-2. Copies it to `~/.antigravity/bin/antigravity-fast-core` (with Windows active-process `.old` atomic replacement).
-3. Adds `~/.antigravity/bin` to your environment `PATH` (both system and current session).
-4. Auto-registers the Antigravity Plugin manifest, execution rules, and Claude Desktop configs.
-
----
-
-## 🔌 MCP Server Configuration
-
-### 1. Google Antigravity IDE
-The setup command automatically provisions `~/.gemini/config/plugins/fast-code-intelligence/plugin.json`:
-```json
-{
-  "name": "fast-code-intelligence",
-  "version": "1.0.0",
-  "mcpServers": {
-    "fast-core": {
-      "command": "antigravity-fast-core",
-      "args": ["--mcp"]
-    }
-  }
-}
-```
-
-### 2. Claude Desktop (`claude_desktop_config.json`)
-```json
-{
-  "mcpServers": {
-    "fast-core": {
-      "command": "antigravity-fast-core",
-      "args": ["--mcp"]
-    }
-  }
-}
-```
-
-### 3. Cursor (`~/.cursor/mcp.json`)
-```json
-{
-  "mcpServers": {
-    "fast-core": {
-      "command": "antigravity-fast-core",
-      "args": ["--mcp"]
-    }
-  }
-}
-```
-
----
-
-## 💻 CLI Command Reference
-
+### Build from Source
 ```bash
-# Launch stdio MCP server (used by AI coding agents)
-antigravity-fast-core --mcp
-
-# 1-Shot AST Surgical Context Lookup
-antigravity-fast-core -w . --query "role permissions catalog" -p "rbac.ts" --imports
-
-# Instant Crepe regex search across workspace
-antigravity-fast-core -w . --grep "handle_tool_call"
-
-# Microsecond dirty-diff and compiler verification
-antigravity-fast-core -w . --verify
-
-# Display active Direct Action execution guardrails and agent discipline
-antigravity-fast-core --guardrails
-
-# Inspect centralized disk cache across all active projects
-antigravity-fast-core --cache-list
-
-# Clear cache for active workspace
-antigravity-fast-core --cache-clean
-
-# Clear all central caches across all repositories
-antigravity-fast-core --cache-clean-all
-
-# Self-setup and auto-configure plugins, skills, and rules
-antigravity-fast-core --setup
+cargo build --release
 ```
 
----
-
-## 📜 Citations & Prior Art
-
-* **Cursor Crepe**: Sparse character n-gram inverted index architecture and memory-mapped posting list techniques.
-* **IBM Research STAIR**: Hierarchical structural abstract syntax tree indexing paradigms for large codebases.
-* **BLAKE3**: Cryptographic tree hashing algorithm by Jack O'Connor, Samuel Neves, Jean-Philippe Aumasson, and Zooko Wilcox-O'Hearn.
+Execution guardrail rules for MCP clients live in [`rules/execution-guardrails.md`](rules/execution-guardrails.md).
 
 ---
 
-## 📄 License
+## License
 
-Dual-licensed under either:
-* **MIT License** ([LICENSE-MIT](LICENSE-MIT) or http://opensource.org/licenses/MIT)
-* **Apache License, Version 2.0** ([LICENSE-APACHE](LICENSE-APACHE) or http://www.apache.org/licenses/LICENSE-2.0)
-
-at your option.
-
----
-
-<div align="center">
-
-Built with ⚡ by **Krishna Kumar Singh** & the **Antigravity High-Speed Intelligence Team**
-
-</div>
+Dual-licensed under [MIT](LICENSE-MIT). Built by [Krishna Kumar Singh](https://krishnakr.com).
